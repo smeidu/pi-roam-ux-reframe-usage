@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { claudeWindows, codexWindows, grokWindows, percent, radiusWindows, subscriptionType } from "../readings.ts";
+import {
+	claudeWindows,
+	codexWindows,
+	grokWindows,
+	openrouterWindows,
+	percent,
+	radiusWindows,
+	subscriptionType,
+} from "../readings.ts";
 
 const now = Date.parse("2026-03-10T00:00:00Z");
 const seat = { principal_id: "mine", used: 0, allowance: 100 };
@@ -114,4 +122,33 @@ it("does not substitute paid balances or stale Grok data for subscription usage"
 		{ creditUsagePercent: 10, currentPeriod: { end: "2026-02-01T00:00:00Z" } },
 	])
 		assert.deepEqual(grokWindows({ config }, now), []);
+});
+const resets_at = "2026-03-16T00:00:00.000Z";
+const budget = { limit_usd: 50, spend_usd: 32.5, remaining_usd: 17.5, reset_interval: "weekly", resets_at };
+const credits = { data: { total_credits: 100.5, total_usage: 25.75 } };
+it("prefers OpenRouter's blocking budget over the key's own limit and adds the balance", () => {
+	const key = { data: { effective_budget: budget, limit: 100, limit_remaining: 74.5, usage_monthly: 25.5 } };
+	assert.deepEqual(openrouterWindows(key, credits, now), [
+		{ period: "budget", used: 32.5, limit: 50, reset: Date.parse(resets_at) },
+		{ period: "balance", used: 25.75, limit: 100.5, reset: null },
+	]);
+	assert.equal(openrouterWindows(key, undefined, now).length, 1);
+});
+it("derives a resetting key limit from what remains, not all-time usage", () => {
+	const key = { data: { effective_budget: null, limit: 100, limit_remaining: 74.5, usage: 900 } };
+	assert.deepEqual(openrouterWindows(key, undefined, now), [
+		{ period: "budget", used: 25.5, limit: 100, reset: null },
+	]);
+	const spent = openrouterWindows({ data: { limit: 0, limit_remaining: 0 } }, undefined, now);
+	assert.equal(percent(spent[0]), 100);
+});
+it("falls back to OpenRouter spending only without a limit or balance, and never invents one", () => {
+	const key = { data: { effective_budget: null, limit: null, limit_remaining: null, usage_monthly: 4.2 } };
+	assert.deepEqual(openrouterWindows(key, credits, now), [
+		{ period: "balance", used: 25.75, limit: 100.5, reset: null },
+	]);
+	assert.deepEqual(openrouterWindows(key, undefined, now), [{ period: "spent", used: 4.2, limit: 0, reset: null }]);
+	assert.deepEqual(openrouterWindows(undefined, undefined, now), []);
+	const stale = { data: { effective_budget: { ...budget, resets_at: "2026-02-01T00:00:00Z" } } };
+	assert.deepEqual(openrouterWindows(stale, undefined, now), []);
 });

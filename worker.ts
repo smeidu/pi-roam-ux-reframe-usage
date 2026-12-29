@@ -1,7 +1,7 @@
 import { allow, constant, defineFacet, deny } from "@earendil-works/pi-roam/v1";
 import { ModelProvider } from "@earendil-works/pi-roam/v1/providers";
 import { type InterfaceHeld, thingHarness } from "@earendil-works/pi-roam/v1/worker/harness";
-import { claudeWindows, codexWindows, grokWindows, subscriptionType } from "./readings.ts";
+import { claudeWindows, codexWindows, grokWindows, openrouterWindows, subscriptionType } from "./readings.ts";
 import { quotaRequest } from "./request.ts";
 import { SubscriptionReader, type WindowUsage } from "./usage.ts";
 
@@ -26,7 +26,8 @@ export default defineFacet((host, self) => {
 					const info = ref.info.value;
 					if (
 						info.providerType !== type ||
-						info.method !== "oauth" ||
+						// An OpenRouter key reads its own limits; the other providers need a subscription sign-in.
+						(info.method !== "oauth" && type !== "openrouter") ||
 						info.status !== "signedIn" ||
 						!ref.authorize
 					)
@@ -43,15 +44,23 @@ export default defineFacet((host, self) => {
 					if (!request) return [];
 					const { endpoint, headers } = request;
 					const timeout = AbortSignal.timeout(10000);
-					const response = await fetch(endpoint, {
-						headers,
-						redirect: "error",
-						signal: ctx.abortSignal ? AbortSignal.any([ctx.abortSignal, timeout]) : timeout,
-					});
-					if (!response.ok) return [];
-					const rows = { anthropic: claudeWindows, "openai-codex": codexWindows, xai: grokWindows }[type](
-						await response.json(),
-					);
+					const signal = ctx.abortSignal ? AbortSignal.any([ctx.abortSignal, timeout]) : timeout;
+					const load = async (url: URL): Promise<unknown> => {
+						const response = await fetch(url, { headers, redirect: "error", signal });
+						return response.ok ? response.json() : undefined;
+					};
+					let rows: WindowUsage[];
+					if (type === "openrouter") {
+						// Many keys may not read the account balance: that must not hide the key's own limit.
+						const [key, credits] = await Promise.all([
+							load(endpoint),
+							load(new URL("https://openrouter.ai/api/v1/credits")).catch(() => undefined),
+						]);
+						rows = openrouterWindows(key, credits);
+					} else {
+						const windows = { anthropic: claudeWindows, "openai-codex": codexWindows, xai: grokWindows }[type];
+						rows = windows(await load(endpoint));
+					}
 					if (!held.includes(account) || !account.granted.has("use") || ref.info.value !== info) return [];
 					cache.set(info, { at: Date.now(), rows });
 					return rows;

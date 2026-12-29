@@ -215,21 +215,38 @@ function Compact({ rows, source }: { rows: WindowUsage[]; source: Source["source
 	const { t } = useMessages(messages);
 	const [open, setOpen] = useState(false);
 	const radius = rows[0].period === "month";
-	const name = { radius: "Radius", anthropic: "Claude", "openai-codex": "Codex", xai: "xAI · Grok" }[source];
+	const name = {
+		radius: "Radius",
+		anthropic: "Claude",
+		"openai-codex": "Codex",
+		xai: "xAI · Grok",
+		openrouter: "OpenRouter",
+	}[source];
 	const label = (row: WindowUsage) =>
-		row.period === "credits"
-			? t("credits")
-			: row.period === "month"
-				? t("monthly")
-				: row.period === "week"
-					? t("week")
-					: "5h";
+		({
+			credits: t("credits"),
+			month: t("monthly"),
+			week: t("week"),
+			"5h": "5h",
+			budget: t("budget"),
+			balance: t("balance"),
+			spent: t("spent"),
+		})[row.period];
+	// A balance or plain spending has no limit to draw a bar against.
+	const amount = (row: WindowUsage) =>
+		row.period === "balance"
+			? `${money(Math.max(0, row.limit - row.used))} ${t("left")}`
+			: row.period === "spent"
+				? `${money(row.used)} ${t("used")}`
+				: undefined;
+	const short = (row: WindowUsage) =>
+		source === "openrouter" ? (row === rows[0] ? name : "") : radius ? name : source === "xai" ? "Grok" : label(row);
 	const details = rows.map(
 		(row) =>
-			`${label(row)} · ${percent(row)}% ${t("used")}${radius ? ` · ${money(row.used)} / ${money(row.limit)}` : ""}${row.reset ? ` · ${t("resets")} ${when(row.reset)}` : ""}`,
+			`${label(row)} · ${amount(row) ?? `${percent(row)}% ${t("used")}`}${radius || row.period === "budget" ? ` · ${money(row.used)} / ${money(row.limit)}` : ""}${row.reset ? ` · ${t("resets")} ${when(row.reset)}` : ""}`,
 	);
 	return (
-		<span className="rfu-compact">
+		<span className="rfu-compact" data-keep-cost={source === "openrouter" || undefined}>
 			<button
 				className="rfu-meters"
 				type="button"
@@ -243,11 +260,17 @@ function Compact({ rows, source }: { rows: WindowUsage[]; source: Source["source
 			>
 				{rows.map((row) => (
 					<span className="rfu-meter" key={row.period}>
-						{radius ? name : source === "xai" ? "Grok" : label(row)}
-						<span className="rfu-track">
-							<span className="rfu-fill" data-high={percent(row) >= 90} style={{ width: `${percent(row)}%` }} />
-							<strong>{percent(row)}%</strong>
-						</span>
+						{short(row)}
+						{amount(row) ?? (
+							<span className="rfu-track">
+								<span
+									className="rfu-fill"
+									data-high={percent(row) >= 90}
+									style={{ width: `${percent(row)}%` }}
+								/>
+								<strong>{percent(row)}%</strong>
+							</span>
+						)}
 					</span>
 				))}
 			</button>

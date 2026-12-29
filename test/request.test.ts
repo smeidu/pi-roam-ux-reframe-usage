@@ -25,3 +25,10 @@ it("routes xAI OAuth to the Grok billing endpoint only for the native model orig
 	assert.equal(req.headers.has("anthropic-beta"), false);
 	assert.equal(quotaRequest("xai", { apiKey: "fake", baseUrl: "https://api.x.ai.example.org" }), null);
 });
+it("reads an OpenRouter key's limits only from OpenRouter", () => {
+	const req = quotaRequest("openrouter", { apiKey: "sk-or-v1.fake", baseUrl: "https://openrouter.ai/api/v1" });
+	assert.ok(req);
+	assert.equal(req.endpoint.href, "https://openrouter.ai/api/v1/key");
+	assert.deepEqual([...req.headers.keys()].sort(), ["accept", "authorization"]);
+	assert.equal(quotaRequest("openrouter", { apiKey: "fake", baseUrl: "https://gateway.example.org" }), null);
+});

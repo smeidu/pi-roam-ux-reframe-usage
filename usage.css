@@ -53,7 +53,8 @@
 [data-composer-footer]:has(.rfu-compact, .rfu-usage-note) > :has(> [data-composer-figures]) {
 	flex-grow: 1;
 }
-[data-composer-footer]:has(.rfu-compact) [data-composer-figures] [data-figure="cost"] {
+/* OpenRouter is pay as you go: the thread’s own cost stays useful beside its limits. */
+[data-composer-footer]:has(.rfu-compact:not([data-keep-cost])) [data-composer-figures] [data-figure="cost"] {
 	display: none;
 }
 .rfu-compact {

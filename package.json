@@ -1,7 +1,7 @@
 {
 	"name": "pi-roam-ux-reframe-usage",
-	"version": "0.2.0",
-	"description": "Owner-only subscription meters for Claude Pro/Max, OpenAI Codex, xAI Grok and Radius in Pi Roam.",
+	"version": "0.3.0",
+	"description": "Owner-only usage meters for Claude Pro/Max, OpenAI Codex, xAI Grok, OpenRouter and Radius in Pi Roam.",
 	"keywords": [
 		"pi-roam-plugin"
 	],

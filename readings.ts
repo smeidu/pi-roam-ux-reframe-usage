@@ -50,6 +50,7 @@ export function codexWindows(input: unknown, now = Date.now()): WindowUsage[] {
 }
 
 export function percent(row: WindowUsage): number {
+	if (row.limit === 0) return 100;
 	return Math.min(100, Math.round(100 * (row.used / row.limit)));
 }
 
@@ -78,6 +79,8 @@ export function subscriptionType(kind: string | undefined) {
 			return "openai-codex";
 		case "pi.providers.xai":
 			return "xai";
+		case "pi.providers.openrouter":
+			return "openrouter";
 		default:
 			return undefined;
 	}
@@ -93,4 +96,31 @@ export function grokWindows(input: unknown, now = Date.now()): WindowUsage[] {
 	const reset = end == null ? null : typeof end === "string" ? Date.parse(end) : NaN;
 	if (reset !== null && (!Number.isFinite(reset) || reset <= now)) return [];
 	return [{ period: "credits", used, limit: 100, reset }];
+}
+
+// USD. The budget that blocks requests first, then the account balance; month-to-date spending only without either.
+export function openrouterWindows(keyInput: unknown, creditsInput: unknown, now = Date.now()): WindowUsage[] {
+	const key = record(record(keyInput).data);
+	const credits = record(record(creditsInput).data);
+	const rows: WindowUsage[] = [];
+	const budget = record(key.effective_budget);
+	if (valid(budget.limit_usd) && valid(budget.spend_usd)) {
+		const end = budget.resets_at;
+		const reset = end == null ? null : typeof end === "string" ? Date.parse(end) : NaN;
+		if (reset === null || (Number.isFinite(reset) && reset > now))
+			rows.push({ period: "budget", used: budget.spend_usd, limit: budget.limit_usd, reset });
+	} else if (valid(key.limit) && valid(key.limit_remaining)) {
+		// All-time usage doesn't match a limit that resets: derive what this window used.
+		rows.push({
+			period: "budget",
+			used: Math.max(0, key.limit - key.limit_remaining),
+			limit: key.limit,
+			reset: null,
+		});
+	}
+	if (valid(credits.total_credits) && valid(credits.total_usage))
+		rows.push({ period: "balance", used: credits.total_usage, limit: credits.total_credits, reset: null });
+	if (!rows.length && valid(key.usage_monthly))
+		rows.push({ period: "spent", used: key.usage_monthly, limit: 0, reset: null });
+	return rows;
 }

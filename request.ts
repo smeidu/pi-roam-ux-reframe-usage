@@ -5,11 +5,13 @@ export function quotaRequest(
 	auth: { apiKey?: string | undefined; baseUrl?: string | undefined },
 ) {
 	const endpoint = new URL(
-		type === "xai"
-			? "https://cli-chat-proxy.grok.com/v1/billing?format=credits"
-			: type === "anthropic"
-				? "https://api.anthropic.com/api/oauth/usage"
-				: "https://chatgpt.com/backend-api/wham/usage",
+		type === "openrouter"
+			? "https://openrouter.ai/api/v1/key"
+			: type === "xai"
+				? "https://cli-chat-proxy.grok.com/v1/billing?format=credits"
+				: type === "anthropic"
+					? "https://api.anthropic.com/api/oauth/usage"
+					: "https://chatgpt.com/backend-api/wham/usage",
 	);
 	const modelOrigin = type === "xai" ? "https://api.x.ai" : endpoint.origin;
 	if (!auth.apiKey || (auth.baseUrl && new URL(auth.baseUrl).origin !== modelOrigin)) return null;
@@ -18,7 +20,7 @@ export function quotaRequest(
 		headers.set("x-xai-token-auth", "xai-grok-cli");
 	} else if (type === "anthropic") {
 		headers.set("anthropic-beta", "oauth-2025-04-20");
-	} else {
+	} else if (type === "openai-codex") {
 		// Match Codex's account selection; never use claim data to decide access.
 		const payload = auth.apiKey.split(".")[1];
 		if (payload) {
