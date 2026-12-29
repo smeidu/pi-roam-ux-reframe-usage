@@ -41,3 +41,7 @@ The meter refreshes while the page is visible, roughly every three minutes, on r
 Use Node.js 26.15.1 or later. Run `npm ci`, `npm run check` and `npm test`. Tests use simulated quota data and an isolated Pi Roam browser, not live subscriptions.
 
 Independent community plugin by [smeidu](https://github.com/smeidu).
+
+## License
+
+Code and artwork: [MIT](LICENSE).
