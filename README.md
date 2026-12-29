@@ -1,6 +1,6 @@
 # UX-reframe · Usage
 
-See how much of your **Claude Pro/Max**, **OpenAI Codex** or **Radius** allowance you’ve used without leaving a Pi Roam thread. Hover, focus or tap the meter for reset times in your local time zone. Percentages mean **used**, not remaining.
+See how much of your **Claude Pro/Max**, **OpenAI Codex**, **xAI Grok** or **Radius** allowance you’ve used without leaving a Pi Roam thread. Hover, focus or tap the meter for reset times in your local time zone. Percentages mean **used**, not remaining.
 
 Part of the [UX-reframe collection](https://github.com/search?q=user%3Asmeidu+topic%3Api-roam-ux-reframe&type=repositories). Works with stock Pi Roam. No theme plugin required.
 
@@ -12,23 +12,25 @@ As the Pi owner, open **Plugins → Add plugin**, enter this Git source, review 
 git:github.com/smeidu/pi-roam-ux-reframe-usage@main
 ```
 
-For a fixed release use `git:github.com/smeidu/pi-roam-ux-reframe-usage@v0.1.0`. Tested with Pi Roam 1.12.0. Plugin ID: `smeidu.reframe.usage`. Distributed through GitHub, not npm.
+For a fixed release use `git:github.com/smeidu/pi-roam-ux-reframe-usage@v0.2.0`. Tested with Pi Roam 1.12.0. Plugin ID: `smeidu.reframe.usage`. Distributed through GitHub, not npm.
 
 1. In **Preferences → Appearance**, turn on **UX-reframe · Usage**. It starts off. If you have an older theme with a built-in meter, turn that meter off to avoid duplicates.
 2. Select a supported provider in an existing thread. A successful reading replaces the footer’s dollar figure. Turn off the switch to restore it.
-3. For Claude, use Pi’s built-in **Anthropic (Claude Pro/Max)** login, not an API key. The meter follows the selected provider, not the model name. A Claude model served through Radius shows Radius usage.
+3. For Grok, choose **xAI → Sign in with SuperGrok or X Premium** in Pi, then select an xAI model. The Grok meter shows subscription credits used, not prepaid funds or on-demand charges. Some plans may not report a credit percentage.
+4. For Claude, use Pi’s built-in **Anthropic (Claude Pro/Max)** login, not an API key. The meter follows the selected provider, not the model name. A Claude model served through Radius shows Radius usage.
 
 | Provider | What you see | Data source |
 | --- | --- | --- |
 | Claude Pro/Max | Five-hour and weekly account limits, when reported. Excludes model-specific limits and paid extra usage. | `api.anthropic.com/api/oauth/usage` |
+| xAI Grok | Subscription credit percentage and billing reset when supplied | `cli-chat-proxy.grok.com/v1/billing?format=credits` |
 | OpenAI Codex | Five-hour and/or weekly limits | `chatgpt.com/backend-api/wham/usage` |
 | Radius | Monthly seat usage. Home → Radius also shows USD used, allowance and renewal. | Pi’s configured Radius membership API. Requires management access and an active seat with an explicit USD allowance. |
 
-Claude and Codex use unofficial endpoints. They may change, rate-limit requests or reject a sign-in. API keys and custom gateways aren’t supported. **Quota unavailable** means no usable reading, not zero usage. Check your provider’s own usage page if in doubt. Home uses the signed-in Radius row; if Pi changes that markup the Home meter may not appear.
+Claude, Grok and Codex use unofficial endpoints. They may change, rate-limit requests or reject a sign-in. API keys and custom gateways aren’t supported. **Quota unavailable** means no usable reading, not zero usage. Check your provider’s own usage page if in doubt. Home uses the signed-in Radius row; if Pi changes that markup the Home meter may not appear.
 
 ## Privacy and access
 
-Only the Pi owner can request readings. These are the accounts connected to Pi. For Claude and Codex the session worker must have Use access to the selected OAuth provider. It sends the bearer token only to the corresponding provider over HTTPS, without following redirects. Radius uses the server’s existing sign-in. No conversation text is sent. The browser receives usage numbers and reset times, not credentials or raw provider responses.
+Only the Pi owner can request readings. These are the accounts connected to Pi. For Claude, Grok and Codex the session worker must have Use access to the selected OAuth provider. It sends the bearer token only to the corresponding provider over HTTPS, without following redirects. Radius uses the server’s existing sign-in. No conversation text is sent. The browser receives usage numbers and reset times, not credentials or raw provider responses.
 
 The meter refreshes while the page is visible, roughly every three minutes, on return and at reported resets. Short-lived caches are in memory. There is no usage history or telemetry.
 

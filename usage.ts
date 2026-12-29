@@ -24,7 +24,7 @@ export const UsageEnabled = reframePlugin.preference<boolean>("usage", {
 });
 
 const Window = obj({
-	period: oneOf("month", "5h", "week"),
+	period: oneOf("month", "5h", "week", "credits"),
 	used: num({ min: 0 }),
 	limit: num({ min: 0 }),
 	reset: union([num(), nul()]),

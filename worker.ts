@@ -1,7 +1,7 @@
 import { allow, constant, defineFacet, deny } from "@earendil-works/pi-roam/v1";
 import { ModelProvider } from "@earendil-works/pi-roam/v1/providers";
 import { type InterfaceHeld, thingHarness } from "@earendil-works/pi-roam/v1/worker/harness";
-import { claudeWindows, codexWindows } from "./readings.ts";
+import { claudeWindows, codexWindows, grokWindows, subscriptionType } from "./readings.ts";
 import { quotaRequest } from "./request.ts";
 import { SubscriptionReader, type WindowUsage } from "./usage.ts";
 
@@ -19,13 +19,13 @@ export default defineFacet((host, self) => {
 			read: async ({ provider }, ctx) => {
 				const account = held.find((item) => item.thing === provider);
 				if (!account || !account.granted.has("use")) return [];
-				const claude = account.kind === "pi.providers.anthropic";
-				if (!claude && account.kind !== "pi.providers.openai-codex") return [];
+				const type = subscriptionType(account.kind);
+				if (!type) return [];
 				const ref = account.ref;
 				try {
 					const info = ref.info.value;
 					if (
-						info.providerType !== (claude ? "anthropic" : "openai-codex") ||
+						info.providerType !== type ||
 						info.method !== "oauth" ||
 						info.status !== "signedIn" ||
 						!ref.authorize
@@ -39,7 +39,7 @@ export default defineFacet((host, self) => {
 					)
 						return cached.rows;
 					const { auth } = await ref.authorize({}, ctx);
-					const request = quotaRequest(claude, auth);
+					const request = quotaRequest(type, auth);
 					if (!request) return [];
 					const { endpoint, headers } = request;
 					const timeout = AbortSignal.timeout(10000);
@@ -49,7 +49,9 @@ export default defineFacet((host, self) => {
 						signal: ctx.abortSignal ? AbortSignal.any([ctx.abortSignal, timeout]) : timeout,
 					});
 					if (!response.ok) return [];
-					const rows = (claude ? claudeWindows : codexWindows)(await response.json());
+					const rows = { anthropic: claudeWindows, "openai-codex": codexWindows, xai: grokWindows }[type](
+						await response.json(),
+					);
 					if (!held.includes(account) || !account.granted.has("use") || ref.info.value !== info) return [];
 					cache.set(info, { at: Date.now(), rows });
 					return rows;

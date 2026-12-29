@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { claudeWindows, codexWindows, percent, radiusWindows } from "../readings.ts";
+import { claudeWindows, codexWindows, grokWindows, percent, radiusWindows, subscriptionType } from "../readings.ts";
 
 const now = Date.parse("2026-03-10T00:00:00Z");
 const seat = { principal_id: "mine", used: 0, allowance: 100 };
@@ -89,4 +89,29 @@ it("omits missing, malformed and stale Claude readings", () => {
 		{ utilization: 3, resets_at: "2025-01-01T00:00:00Z" },
 	])
 		assert.deepEqual(claudeWindows({ five_hour }, now), []);
+});
+it("recognizes the built-in xAI provider only", () => {
+	assert.equal(subscriptionType("pi.providers.xai"), "xai");
+	assert.equal(subscriptionType("custom.xai"), undefined);
+});
+it("reads the Grok subscription percentage and prioritizes the current period", () => {
+	const end = "2026-03-20T00:00:00Z";
+	const config = { creditUsagePercent: 32.5, currentPeriod: { end }, billingPeriodEnd: "2026-04-01T00:00:00Z" };
+	assert.deepEqual(grokWindows({ config }, now), [
+		{ period: "credits", used: 32.5, limit: 100, reset: Date.parse(end) },
+	]);
+	assert.deepEqual(grokWindows({ config: { creditUsagePercent: 0, billingPeriodEnd: end } }, now), [
+		{ period: "credits", used: 0, limit: 100, reset: Date.parse(end) },
+	]);
+});
+it("does not substitute paid balances or stale Grok data for subscription usage", () => {
+	for (const config of [
+		{ prepaidBalance: { val: 2500 }, onDemandCap: { val: 10 }, onDemandUsed: { val: 2 } },
+		{ creditUsagePercent: -1 },
+		{ creditUsagePercent: "10" },
+		{ creditUsagePercent: 101 },
+		{ creditUsagePercent: 4, billingPeriodEnd: "invalid" },
+		{ creditUsagePercent: 10, currentPeriod: { end: "2026-02-01T00:00:00Z" } },
+	])
+		assert.deepEqual(grokWindows({ config }, now), []);
 });

@@ -69,3 +69,28 @@ export function claudeWindows(input: unknown, now = Date.now()): WindowUsage[] {
 	}
 	return rows;
 }
+
+export function subscriptionType(kind: string | undefined) {
+	switch (kind) {
+		case "pi.providers.anthropic":
+			return "anthropic";
+		case "pi.providers.openai-codex":
+			return "openai-codex";
+		case "pi.providers.xai":
+			return "xai";
+		default:
+			return undefined;
+	}
+}
+export type SubscriptionType = NonNullable<ReturnType<typeof subscriptionType>>;
+
+// A Grok credit period need not be a calendar month. Never infer usage from paid overages.
+export function grokWindows(input: unknown, now = Date.now()): WindowUsage[] {
+	const config = record(record(input).config);
+	const used = config.creditUsagePercent;
+	if (!valid(used) || used > 100) return [];
+	const end = record(config.currentPeriod).end ?? config.billingPeriodEnd;
+	const reset = end == null ? null : typeof end === "string" ? Date.parse(end) : NaN;
+	if (reset !== null && (!Number.isFinite(reset) || reset <= now)) return [];
+	return [{ period: "credits", used, limit: 100, reset }];
+}

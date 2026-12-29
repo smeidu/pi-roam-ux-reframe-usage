@@ -17,7 +17,7 @@ import { type PreferenceControlProps, usePreference } from "@earendil-works/pi-r
 import { type ComposerButtonProps, composerPart } from "@earendil-works/pi-roam/v1/web/transcript";
 import { useEffect, useState } from "react";
 import { messages } from "./messages.ts";
-import { percent } from "./readings.ts";
+import { percent, type SubscriptionType, subscriptionType } from "./readings.ts";
 import { Usage, UsageEnabled, type WindowUsage } from "./usage.ts";
 import "./usage.css";
 
@@ -105,10 +105,11 @@ function ThreadUsage({ session, conversation }: Thread) {
 	if (!provider || listed.kind !== "ready") return null;
 	const kind = listed.rows.find((row) => idOf(ModelProvider, row) === provider)?.kind;
 	if (kind === "pi.radius.models") return <Meter source="radius" key={provider} />;
-	if (kind === "pi.providers.openai-codex" || kind === "pi.providers.anthropic")
+	const type = subscriptionType(kind);
+	if (type)
 		return (
 			<Meter
-				source={kind === "pi.providers.anthropic" ? "claude" : "codex"}
+				source={type}
 				key={`${session}:${conversation}:${provider}`}
 				session={session}
 				conversation={conversation}
@@ -118,7 +119,7 @@ function ThreadUsage({ session, conversation }: Thread) {
 	return null;
 }
 
-type Source = { source: "radius"; home?: boolean } | ({ source: "codex" | "claude"; provider: ProviderId } & Thread);
+type Source = { source: "radius"; home?: boolean } | ({ source: SubscriptionType; provider: ProviderId } & Thread);
 function Meter(props: Source) {
 	const hold = useHeld(Usage, {}, []);
 	const { overlap } = useAction(hold.kind === "ready" ? hold.held : undefined);
@@ -214,9 +215,15 @@ function Compact({ rows, source }: { rows: WindowUsage[]; source: Source["source
 	const { t } = useMessages(messages);
 	const [open, setOpen] = useState(false);
 	const radius = rows[0].period === "month";
-	const name = radius ? "Radius" : source === "claude" ? "Claude" : "Codex";
+	const name = { radius: "Radius", anthropic: "Claude", "openai-codex": "Codex", xai: "xAI · Grok" }[source];
 	const label = (row: WindowUsage) =>
-		row.period === "month" ? t("monthly") : row.period === "week" ? t("week") : "5h";
+		row.period === "credits"
+			? t("credits")
+			: row.period === "month"
+				? t("monthly")
+				: row.period === "week"
+					? t("week")
+					: "5h";
 	const details = rows.map(
 		(row) =>
 			`${label(row)} · ${percent(row)}% ${t("used")}${radius ? ` · ${money(row.used)} / ${money(row.limit)}` : ""}${row.reset ? ` · ${t("resets")} ${when(row.reset)}` : ""}`,
@@ -236,7 +243,7 @@ function Compact({ rows, source }: { rows: WindowUsage[]; source: Source["source
 			>
 				{rows.map((row) => (
 					<span className="rfu-meter" key={row.period}>
-						{radius ? name : label(row)}
+						{radius ? name : source === "xai" ? "Grok" : label(row)}
 						<span className="rfu-track">
 							<span className="rfu-fill" data-high={percent(row) >= 90} style={{ width: `${percent(row)}%` }} />
 							<strong>{percent(row)}%</strong>

@@ -4,7 +4,8 @@ export const messages = reframePlugin.messages({
 	en: {
 		usage: "UX-reframe · Usage",
 		usageDescription:
-			"Show limits for this Pi’s connected accounts. Claude Pro/Max and Codex use unofficial endpoints. Radius shows monthly usage.",
+			"Show limits for this Pi’s connected accounts. Claude Pro/Max, Grok and Codex use unofficial endpoints. Radius shows monthly usage.",
+		credits: "Subscription credits",
 		monthly: "Monthly allowance",
 		week: "Week",
 		used: "used",
@@ -15,7 +16,8 @@ export const messages = reframePlugin.messages({
 	de: {
 		usage: "UX-reframe · Nutzung",
 		usageDescription:
-			"Kontingente der verbundenen Konten dieses Pi anzeigen. Claude Pro/Max und Codex nutzen inoffizielle Schnittstellen. Radius zeigt den Monatsverbrauch.",
+			"Kontingente der verbundenen Konten dieses Pi anzeigen. Claude Pro/Max, Grok und Codex nutzen inoffizielle Schnittstellen. Radius zeigt den Monatsverbrauch.",
+		credits: "Abo-Guthaben",
 		monthly: "Monatskontingent",
 		week: "Woche",
 		used: "genutzt",
