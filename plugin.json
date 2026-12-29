@@ -1,0 +1,16 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "smeidu.reframe.usage",
+	"version": "0.1.0",
+	"title": "UX-reframe · Usage",
+	"description": "Owner-only subscription meters for Claude Pro/Max, OpenAI Codex and Radius in Pi Roam.",
+	"requires": [
+		"pi.preferences",
+		"pi.chrome",
+		"pi.transcript",
+		"pi.sessions",
+		"pi.harness",
+		"pi.providers",
+		"pi.radius"
+	]
+}

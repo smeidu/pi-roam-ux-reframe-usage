@@ -1,0 +1,135 @@
+/* Quotas are supplementary: leave room for the native model picker. */
+.rfu-usage-note,
+.rfu-allowance,
+.rfu-compact {
+	color: var(--semantic-color-text-secondary);
+	font: 500 0.75rem / 1.45 var(--semantic-font-family-ui);
+	font-variant-numeric: tabular-nums;
+}
+.rfu-allowance {
+	display: grid;
+	gap: 0.4rem;
+	padding-block: 0.25rem 0.625rem;
+}
+.rfu-allowance > div {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 0.125rem 0.5rem;
+}
+.rfu-allowance strong,
+.rfu-detail strong {
+	color: var(--semantic-color-text-primary);
+	font-weight: 600;
+}
+.rfu-allowance progress {
+	display: block;
+	inline-size: 100%;
+	block-size: 0.45rem;
+	border-radius: 1rem;
+	overflow: hidden;
+	appearance: none;
+	border: none;
+	background: color-mix(in srgb, currentColor 14%, transparent);
+	accent-color: var(--rfu-accent, #10877d);
+}
+.rfu-allowance progress::-webkit-progress-bar {
+	background: transparent;
+}
+.rfu-allowance progress::-webkit-progress-value {
+	background: var(--rfu-accent, #10877d);
+	border-radius: 1rem;
+}
+.rfu-allowance progress::-moz-progress-bar {
+	background: var(--rfu-accent, #10877d);
+	border-radius: 1rem;
+}
+/* Pi renders footer contributions before the picker in a display:contents wrapper.
+   Keep the native figures together with the meters and right-align a wrapped meter too. */
+[data-composer-footer] :is(.rfu-compact, .rfu-usage-note) {
+	order: 1;
+	margin-inline-start: auto;
+}
+[data-composer-footer]:has(.rfu-compact, .rfu-usage-note) > :has(> [data-composer-figures]) {
+	flex-grow: 1;
+}
+[data-composer-footer]:has(.rfu-compact) [data-composer-figures] [data-figure="cost"] {
+	display: none;
+}
+.rfu-compact {
+	position: relative;
+	display: inline-flex;
+	max-inline-size: 100%;
+}
+.rfu-meters,
+.rfu-meter {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3rem;
+}
+.rfu-meters {
+	font: inherit;
+	color: inherit;
+	border: none;
+	border-radius: 0.375rem;
+	padding: 0.125rem 0;
+	background: transparent;
+	cursor: pointer;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+.rfu-meters:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+.rfu-track {
+	position: relative;
+	min-inline-size: 3rem;
+	border-radius: 0.35rem;
+	background: color-mix(in srgb, currentColor 12%, transparent);
+	overflow: hidden;
+	text-align: center;
+	color: var(--semantic-color-text-primary);
+}
+.rfu-track strong {
+	position: relative;
+	font-weight: 600;
+}
+.rfu-fill {
+	position: absolute;
+	inset: 0 auto 0 0;
+	background: color-mix(in srgb, var(--rfu-accent, #00a592) 35%, transparent);
+}
+.rfu-fill[data-high="true"] {
+	background: color-mix(in srgb, #ea8f24 45%, transparent);
+}
+.rfu-detail {
+	position: absolute;
+	z-index: 20;
+	inset-inline-end: 0;
+	inset-block-end: calc(100% + 0.25rem);
+	display: none;
+	inline-size: max-content;
+	max-inline-size: min(19rem, 76vw);
+	background: Canvas;
+	color: CanvasText;
+	padding: 0.55rem 0.75rem;
+	border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+	border-radius: 0.65rem;
+	box-shadow: 0 4px 16px #0002;
+	gap: 0.25rem;
+	white-space: normal;
+	pointer-events: none;
+}
+.rfu-detail strong {
+	color: inherit;
+}
+.rfu-detail[data-open="true"],
+.rfu-meters:focus-visible + .rfu-detail {
+	display: grid;
+}
+@media (hover: hover) {
+	.rfu-meters:hover + .rfu-detail {
+		display: grid;
+	}
+}
