@@ -2,6 +2,8 @@
 
 See how much of your **Claude Pro/Max**, **OpenAI Codex**, **xAI Grok**, **OpenRouter** or **Radius** allowance you’ve used without leaving a Pi Roam thread. Hover, focus or tap the meter for reset times in your local time zone. Percentages mean **used**, not remaining.
 
+**[Pi Roam Reframed](https://roam-reframed.smeidu.com/)** · [Preview the usage meters](https://roam-reframed.smeidu.com/#usage) · [Install](#install)
+
 Part of the [UX-reframe collection](https://github.com/search?q=user%3Asmeidu+topic%3Api-roam-ux-reframe&type=repositories). Works with stock Pi Roam. No theme plugin required.
 
 ## Install
@@ -40,8 +42,14 @@ The meter refreshes while the page is visible, roughly every three minutes, on r
 
 Use Node.js 26.15.1 or later. Run `npm ci`, `npm run check` and `npm test`. Tests use simulated quota data and an isolated Pi Roam browser, not live subscriptions.
 
-Independent community plugin by [smeidu](https://github.com/smeidu).
+## Feedback
+
+What works well for you, and what gets in the way? Send me feedback on [X (@smeidu)](https://x.com/smeidu) or by email at [markus@smeidu.com](mailto:markus@smeidu.com).
+
+— Markus Schmeiduch
 
 ## License
 
-Code and artwork: [MIT](LICENSE).
+UX work: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · Plugin code: [MIT](LICENSE)
+
+CC BY 4.0 covers my UX research and design work on [Pi Roam Reframed](https://roam-reframed.smeidu.com/). The artwork shipped with this plugin is also available under MIT.
