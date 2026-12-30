@@ -92,7 +92,6 @@ it("omits missing, malformed and stale Claude readings", () => {
 		{},
 		{ utilization: "12" },
 		{ utilization: -1 },
-		{ utilization: 101 },
 		{ utilization: 3, resets_at: "invalid" },
 		{ utilization: 3, resets_at: "2025-01-01T00:00:00Z" },
 	])
@@ -117,7 +116,6 @@ it("does not substitute paid balances or stale Grok data for subscription usage"
 		{ prepaidBalance: { val: 2500 }, onDemandCap: { val: 10 }, onDemandUsed: { val: 2 } },
 		{ creditUsagePercent: -1 },
 		{ creditUsagePercent: "10" },
-		{ creditUsagePercent: 101 },
 		{ creditUsagePercent: 4, billingPeriodEnd: "invalid" },
 		{ creditUsagePercent: 10, currentPeriod: { end: "2026-02-01T00:00:00Z" } },
 	])
@@ -151,4 +149,10 @@ it("falls back to OpenRouter spending only without a limit or balance, and never
 	assert.deepEqual(openrouterWindows(undefined, undefined, now), []);
 	const stale = { data: { effective_budget: { ...budget, resets_at: "2026-02-01T00:00:00Z" } } };
 	assert.deepEqual(openrouterWindows(stale, undefined, now), []);
+});
+
+it("shows a limit gone over as full instead of dropping it", () => {
+	const [row] = claudeWindows({ five_hour: { utilization: 104, resets_at: null } }, now);
+	assert.equal(percent(row), 100);
+	assert.equal(percent(grokWindows({ config: { creditUsagePercent: 101 } }, now)[0]), 100);
 });

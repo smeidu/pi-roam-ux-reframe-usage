@@ -15,10 +15,11 @@ import {
 } from "@earendil-works/pi-roam/v1/web";
 import { type PreferenceControlProps, usePreference } from "@earendil-works/pi-roam/v1/web/preferences";
 import { type ComposerButtonProps, composerPart } from "@earendil-works/pi-roam/v1/web/transcript";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { messages } from "./messages.ts";
 import { percent, type SubscriptionType, subscriptionType } from "./readings.ts";
-import { Usage, UsageEnabled, type WindowUsage } from "./usage.ts";
+import { current, FRESH_MS } from "./shared.ts";
+import { type Reading, Usage, UsageEnabled, type WindowUsage } from "./usage.ts";
 import "./usage.css";
 
 export function installUsage(self: FacetSelf) {
@@ -94,16 +95,26 @@ type Thread = { session: SessionId; conversation: ConversationKey };
 function UsageFooter({ where }: ComposerButtonProps) {
 	const on = useUsageEnabled();
 	return on && where.session && where.conversation ? (
-		<ThreadUsage session={where.session} conversation={where.conversation} />
+		<ThreadUsage
+			key={`${where.session}:${where.conversation}`}
+			session={where.session}
+			conversation={where.conversation}
+		/>
 	) : null;
 }
 
 function ThreadUsage({ session, conversation }: Thread) {
 	const choice = useHeld(ConversationChoice, { session, conversation }, ["model"]);
 	const listed = useThings(session, { kind: ModelProvider });
-	const provider = choice.kind === "ready" ? choice.held.data.model?.provider : undefined;
-	if (!provider || listed.kind !== "ready") return null;
-	const kind = listed.rows.find((row) => idOf(ModelProvider, row) === provider)?.kind;
+	// A reconnect loads both again: keep the meter meanwhile.
+	const last = useRef<{ provider: ProviderId; kind: string | undefined }>(undefined);
+	if (choice.kind === "ready" && listed.kind === "ready") {
+		const chosen = choice.held.data.model?.provider;
+		const row = listed.rows.find((each) => idOf(ModelProvider, each) === chosen);
+		last.current = chosen && { provider: chosen, kind: row?.kind };
+	} else if (choice.kind === "unavailable") last.current = undefined;
+	if (!last.current) return null;
+	const { provider, kind } = last.current;
 	if (kind === "pi.radius.models") return <Meter source="radius" key={provider} />;
 	const type = subscriptionType(kind);
 	if (type)
@@ -124,14 +135,14 @@ function Meter(props: Source) {
 	const hold = useHeld(Usage, {}, []);
 	const { overlap } = useAction(hold.kind === "ready" ? hold.held : undefined);
 	const read = hold.kind === "ready" ? hold.held.plain : undefined;
-	const [rows, setRows] = useState<WindowUsage[]>();
-	const { t } = useMessages(messages);
+	const [reading, setReading] = useState<Reading>({ rows: [], at: null });
 	const { session, conversation, provider } =
 		props.source !== "radius" ? props : { session: undefined, conversation: undefined, provider: undefined };
 	useEffect(() => {
 		if (!read) return;
 		let disposed = false;
 		let pending = false;
+		let misses = 0;
 		let timer: ReturnType<typeof setTimeout>;
 		const refresh = async () => {
 			if (document.hidden || disposed || pending) return;
@@ -144,13 +155,12 @@ function Meter(props: Source) {
 			);
 			if (disposed) return;
 			pending = false;
-			const found = result.kind === "done" ? result.value : [];
-			setRows(found);
-			const now = Date.now();
-			const next = Math.min(
-				180000,
-				...found.map((row) => (row.reset === null ? 180000 : Math.max(1000, row.reset - now + 500))),
-			);
+			// The server decides when a provider is asked; asking the server is cheap. Without an answer the last
+			// figures stay while they hold, and a page that has none looks again soon.
+			const found = result.kind === "done" ? result.value : undefined;
+			setReading((before) => current(found?.rows.length ? found : before));
+			misses = found?.rows.length ? 0 : misses + 1;
+			const next = [60000, 3000, 10000, 30000][misses] ?? 60000;
 			timer = setTimeout(refresh, next);
 		};
 		void refresh();
@@ -161,15 +171,12 @@ function Meter(props: Source) {
 			document.removeEventListener("visibilitychange", refresh);
 		};
 	}, [read, overlap, session, conversation, provider]);
-	if (hold.kind === "unavailable") return null;
-	if (!rows?.length || hold.kind !== "ready")
-		return (
-			<span className="rfu-usage-note">{!rows && hold.kind !== "failed" ? t("loading") : t("unavailable")}</span>
-		);
+	// Nothing to show: leave the space empty.
+	if (hold.kind === "unavailable" || !reading.rows.length) return null;
 	return props.source === "radius" && props.home ? (
-		<Allowance row={rows[0]} />
+		<Allowance row={reading.rows[0]} />
 	) : (
-		<Compact rows={rows} source={props.source} />
+		<Compact reading={reading} source={props.source} />
 	);
 }
 
@@ -211,7 +218,7 @@ function Allowance({ row }: { row: WindowUsage }) {
 	);
 }
 
-function Compact({ rows, source }: { rows: WindowUsage[]; source: Source["source"] }) {
+function Compact({ reading: { rows, at }, source }: { reading: Reading; source: Source["source"] }) {
 	const { t } = useMessages(messages);
 	const [open, setOpen] = useState(false);
 	const radius = rows[0].period === "month";
@@ -245,6 +252,8 @@ function Compact({ rows, source }: { rows: WindowUsage[]; source: Source["source
 		(row) =>
 			`${label(row)} · ${amount(row) ?? `${percent(row)}% ${t("used")}`}${radius || row.period === "budget" ? ` · ${money(row.used)} / ${money(row.limit)}` : ""}${row.reset ? ` · ${t("resets")} ${when(row.reset)}` : ""}`,
 	);
+	// Newer figures couldn't be read for a while: say how old these are.
+	if (at !== null && Date.now() - at > 2 * FRESH_MS) details.push(`${t("asOf")} ${when(at)}`);
 	return (
 		<span className="rfu-compact" data-keep-cost={source === "openrouter" || undefined}>
 			<button

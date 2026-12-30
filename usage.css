@@ -1,5 +1,4 @@
 /* Quotas are supplementary: leave room for the native model picker. */
-.rfu-usage-note,
 .rfu-allowance,
 .rfu-compact {
 	color: var(--semantic-color-text-secondary);
@@ -46,7 +45,7 @@
 }
 /* Pi renders footer contributions before the picker in a display:contents wrapper.
    Keep the native figures together with the meters and right-align a wrapped meter too. */
-[data-composer-footer] :is(.rfu-compact, .rfu-usage-note) {
+[data-composer-footer] .rfu-compact {
 	order: 1;
 	margin-inline-start: auto;
 	/* Pi's footer box ends a control's padding past its inset, for text buttons that have that padding. The meter has
@@ -57,7 +56,7 @@
 		max(var(--composer-hang, 0px), var(--composer-footer-inset, var(--semantic-dimension-space-padding-xx-small)))
 	);
 }
-[data-composer-footer]:has(.rfu-compact, .rfu-usage-note) > :has(> [data-composer-figures]) {
+[data-composer-footer]:has(.rfu-compact) > :has(> [data-composer-figures]) {
 	flex-grow: 1;
 }
 /* OpenRouter is pay as you go: the thread’s own cost stays useful beside its limits. */

@@ -63,7 +63,7 @@ export function claudeWindows(input: unknown, now = Date.now()): WindowUsage[] {
 		["seven_day", "week"],
 	] as const) {
 		const { utilization, resets_at } = record(data[field]);
-		if (!valid(utilization) || utilization > 100) continue;
+		if (!valid(utilization)) continue;
 		const reset = resets_at == null ? null : typeof resets_at === "string" ? Date.parse(resets_at) : NaN;
 		if (reset !== null && (!Number.isFinite(reset) || reset <= now)) continue;
 		rows.push({ period, used: utilization, limit: 100, reset });
@@ -91,7 +91,7 @@ export type SubscriptionType = NonNullable<ReturnType<typeof subscriptionType>>;
 export function grokWindows(input: unknown, now = Date.now()): WindowUsage[] {
 	const config = record(record(input).config);
 	const used = config.creditUsagePercent;
-	if (!valid(used) || used > 100) return [];
+	if (!valid(used)) return [];
 	const end = record(config.currentPeriod).end ?? config.billingPeriodEnd;
 	const reset = end == null ? null : typeof end === "string" ? Date.parse(end) : NaN;
 	if (reset !== null && (!Number.isFinite(reset) || reset <= now)) return [];

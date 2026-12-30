@@ -14,8 +14,7 @@ export const messages = reframePlugin.messages({
 		week: "Week",
 		used: "used",
 		resets: "Resets",
-		unavailable: "Quota unavailable",
-		loading: "Checking quota…",
+		asOf: "As of",
 	},
 	de: {
 		usage: "UX-reframe · Nutzung",
@@ -30,7 +29,6 @@ export const messages = reframePlugin.messages({
 		week: "Woche",
 		used: "genutzt",
 		resets: "Zurücksetzung",
-		unavailable: "Kontingent nicht verfügbar",
-		loading: "Kontingent wird geladen…",
+		asOf: "Stand",
 	},
 });

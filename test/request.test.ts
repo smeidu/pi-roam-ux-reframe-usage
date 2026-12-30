@@ -29,6 +29,6 @@ it("reads an OpenRouter key's limits only from OpenRouter", () => {
 	const req = quotaRequest("openrouter", { apiKey: "sk-or-v1.fake", baseUrl: "https://openrouter.ai/api/v1" });
 	assert.ok(req);
 	assert.equal(req.endpoint.href, "https://openrouter.ai/api/v1/key");
-	assert.deepEqual([...req.headers.keys()].sort(), ["accept", "authorization"]);
+	assert.deepEqual([...req.headers.keys()].sort(), ["accept", "authorization", "user-agent"]);
 	assert.equal(quotaRequest("openrouter", { apiKey: "fake", baseUrl: "https://gateway.example.org" }), null);
 });

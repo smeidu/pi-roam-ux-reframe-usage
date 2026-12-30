@@ -1,1 +1,1 @@
-export { SubscriptionReader, Usage, UsageEnabled } from "./usage.ts";
+export { Usage, UsageEnabled } from "./usage.ts";

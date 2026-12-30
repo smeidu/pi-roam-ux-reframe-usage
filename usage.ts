@@ -8,7 +8,6 @@ import {
 	obj,
 	oneOf,
 	Server,
-	Session,
 	SessionId,
 	type Static,
 	union,
@@ -30,25 +29,17 @@ const Window = obj({
 	reset: union([num(), nul()]),
 });
 export type WindowUsage = Static<typeof Window>;
-const Windows = arr(Window, { max: 2 });
+/** An account's figures and when they were read; nothing to show: no rows. */
+const Reading = obj({ rows: arr(Window, { max: 2 }), at: union([num(), nul()]) });
+export type Reading = Static<typeof Reading>;
 export const Usage = reframePlugin.remote("usage-reader", {
-	version: 1,
+	version: 2,
 	params: {},
 	hostAddress: () => Server(),
 	admission: obj({}),
 	state: {},
 	methods: {
-		radius: method(obj({}), Windows),
-		subscription: method(obj({ session: SessionId, conversation: ConversationKey, provider: ProviderId }), Windows),
+		radius: method(obj({}), Reading),
+		subscription: method(obj({ session: SessionId, conversation: ConversationKey, provider: ProviderId }), Reading),
 	},
-});
-
-// Only the server can ask an existing conversation's worker for a provider reading.
-export const SubscriptionReader = reframePlugin.remote("subscription-reader", {
-	version: 1,
-	params: { session: SessionId },
-	hostAddress: ({ session }) => Session({ session }),
-	admission: obj({}),
-	state: {},
-	methods: { read: method(obj({ provider: ProviderId }), Windows) },
 });

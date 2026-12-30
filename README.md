@@ -20,7 +20,7 @@ As the Pi owner, open **Plugins → Add plugin**, enter this Git source, review 
 git:github.com/smeidu/pi-roam-ux-reframe-usage@main
 ```
 
-For a fixed release use `git:github.com/smeidu/pi-roam-ux-reframe-usage@v0.3.1`. Tested with Pi Roam 1.12.0. Plugin ID: `smeidu.reframe.usage`. Distributed through GitHub, not npm.
+For a fixed release use `git:github.com/smeidu/pi-roam-ux-reframe-usage@v0.4.0`. Tested with Pi Roam 1.12.0. Plugin ID: `smeidu.reframe.usage`. Distributed through GitHub, not npm.
 
 1. In **Preferences → Appearance**, turn on **UX-reframe · Usage**. It starts off. If you have an older theme with a built-in meter, turn that meter off to avoid duplicates.
 2. Select a supported provider in an existing thread. A successful reading replaces the footer’s dollar figure, except with OpenRouter, where the thread’s cost stays visible. Turn off the switch to restore it.
@@ -36,13 +36,13 @@ For a fixed release use `git:github.com/smeidu/pi-roam-ux-reframe-usage@v0.3.1`.
 | OpenAI Codex | Five-hour and/or weekly limits | `chatgpt.com/backend-api/wham/usage` |
 | Radius | Monthly seat usage. Home → Radius also shows USD used, allowance and renewal. | Pi’s configured Radius membership API. Requires management access and an active seat with an explicit USD allowance. |
 
-Claude, Grok and Codex use unofficial endpoints. They may change, rate-limit requests or reject a sign-in. Those three need a subscription sign-in, not an API key. Custom gateways aren’t supported. **Quota unavailable** means no usable reading, not zero usage. Check your provider’s own usage page if in doubt. Home uses the signed-in Radius row; if Pi changes that markup the Home meter may not appear.
+Claude, Grok and Codex use unofficial endpoints. They may change, rate-limit requests or reject a sign-in. Those three need a subscription sign-in, not an API key. Custom gateways aren’t supported. Without a usable reading the space stays empty. Pi’s server log then has a `usage:` line with the reason, such as `HTTP 429`. Home uses the signed-in Radius row; if Pi changes that markup the Home meter may not appear.
 
 ## Privacy and access
 
-Only the Pi owner can request readings. These are the accounts connected to Pi. For Claude, Grok, Codex and OpenRouter the session worker must have Use access to the selected provider. It sends the token or key only to the corresponding provider over HTTPS, without following redirects. Radius uses the server’s existing sign-in. No conversation text is sent. The browser receives usage numbers and reset times, not credentials or raw provider responses.
+Only the Pi owner can request readings. These are the accounts connected to Pi. For Claude, Grok, Codex and OpenRouter Pi’s server uses the selected provider’s sign-in, only for a provider chosen in a thread you open. It sends the token or key only to the corresponding provider over HTTPS, without following redirects. Radius uses the server’s existing sign-in. No conversation text is sent. The browser receives usage numbers and reset times, not credentials or raw provider responses.
 
-The meter refreshes while the page is visible, roughly every three minutes, on return and at reported resets. Short-lived caches are in memory. There is no usage history or telemetry.
+All threads and pages share one reading per account. While a page shows the meter, each provider is asked at most every five minutes, or at a reported reset. After a failure the plugin waits longer each time, up to an hour, or as long as the provider asks. Until then the last figures stay for up to three hours, never past their reset, and the details say how old they are. Readings are kept in memory only. There is no usage history or telemetry.
 
 ## Development
 

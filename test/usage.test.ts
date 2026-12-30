@@ -6,16 +6,7 @@ import { it, type TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import { BACKGROUND_CONTEXT as context } from "@earendil-works/pi-roam/v1";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
-import {
-	DESKTOP,
-	ids,
-	openPage,
-	owner,
-	PHONE,
-	person,
-	pluginFacet,
-	thingsStore,
-} from "@earendil-works/pi-roam/v1/testing";
+import { DESKTOP, ids, openPage, owner, PHONE, person, thingsStore } from "@earendil-works/pi-roam/v1/testing";
 import { Usage } from "../usage.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -34,7 +25,6 @@ async function copyFixture(t: TestContext) {
 }
 it("respects standalone opt-in, owner admission and native footer layout", async (t) => {
 	const source = await copyFixture(t);
-	await pluginFacet(source, "worker", context);
 	const page = await openPage({ plugins: [source], viewport: DESKTOP, as: owner }, context);
 	const { browser, server } = page;
 	try {
@@ -48,17 +38,16 @@ it("respects standalone opt-in, owner admission and native footer layout", async
 			section.append(document.createElement("p"));
 			document.body.append(section);
 		})()`);
-		await browser.wait(
-			'document.querySelector("[data-rfu-home] .rfu-usage-note")?.textContent === "Quota unavailable"',
-		);
+		await browser.wait('!!document.querySelector("[data-rfu-home]")');
 		await server.host.root(
 			async (ctx) => {
 				const usage = await ctx.get(Usage, {});
-				assert.deepEqual(await usage.radius({}, ctx), []);
+				assert.deepEqual(await usage.radius({}, ctx), { rows: [], at: null });
 			},
 			context,
 			{ principal: page.as },
 		);
+		assert.equal(await browser.text("[data-rfu-home]"), "", "nothing to show leaves the space empty");
 		// Mirror Pi's footer: plugin entries are display:contents, followed by pickers and figures.
 		const layout = await browser.evaluate(`(() => {
 			const footer = document.createElement("div");
