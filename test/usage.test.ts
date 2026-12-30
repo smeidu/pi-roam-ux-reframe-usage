@@ -5,7 +5,17 @@ import { basename, join } from "node:path";
 import { it, type TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import { BACKGROUND_CONTEXT as context } from "@earendil-works/pi-roam/v1";
-import { DESKTOP, openPage, owner, person, pluginFacet } from "@earendil-works/pi-roam/v1/testing";
+import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
+import {
+	DESKTOP,
+	ids,
+	openPage,
+	owner,
+	PHONE,
+	person,
+	pluginFacet,
+	thingsStore,
+} from "@earendil-works/pi-roam/v1/testing";
 import { Usage } from "../usage.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -53,7 +63,7 @@ it("respects standalone opt-in, owner admission and native footer layout", async
 		const layout = await browser.evaluate(`(() => {
 			const footer = document.createElement("div");
 			footer.setAttribute("data-composer-footer", "");
-			footer.style.cssText = "display:flex;flex-wrap:wrap;width:620px;gap:8px;position:fixed;left:0;top:0";
+			footer.style.cssText = "display:flex;flex-wrap:wrap;width:620px;gap:8px;position:fixed;left:0;top:0;--composer-hang:16px";
 			footer.innerHTML = '<span><span class="rfu-compact"></span></span>' +
 				'<div>Model</div>' +
 				'<div><div data-composer-figures>' +
@@ -81,6 +91,70 @@ it("respects standalone opt-in, owner admission and native footer layout", async
 		await assert.rejects(server.host.root(async (ctx) => ctx.get(Usage, {}), context, { principal: other }));
 		await browser.click(toggle);
 		await browser.wait('!document.querySelector("[data-rfu-home]")');
+		assert.deepEqual(browser.errors, []);
+	} finally {
+		await page.close(context);
+	}
+});
+
+it("ends the meter with the input field in Pi's real composer", async (t) => {
+	const source = await copyFixture(t);
+	const page = await openPage({ plugins: [source], viewport: PHONE, as: owner }, context);
+	const { browser, server } = page;
+	try {
+		const store = await thingsStore(server.host, context);
+		const session = await store.makeWorkspace(
+			{
+				workspace: store.pi,
+				kind: SessionWorkspace.name,
+				name: "Meter",
+				input: {},
+				by: { kind: "plugin", plugin: ids.plugin("test.maker") },
+			},
+			context,
+		);
+		await page.open(`/w/${store.pi}/${session}?app=pi.coding.app`);
+		await browser.settled("[data-composer-footer]");
+		// No provider is signed in: put the meter's markup where Pi renders footer contributions,
+		// again after a resize, which may draw the footer anew.
+		const place = () =>
+			browser.evaluate(`(() => {
+			if (document.querySelector("[data-composer-footer] .rfu-track")) return;
+			const entry = document.createElement("span");
+			entry.style.display = "contents";
+			entry.innerHTML = '<span class="rfu-compact"><button class="rfu-meters">' +
+				["5h", "Week"].map(x => '<span class="rfu-meter">' + x + '<span class="rfu-track"><strong>14%</strong></span></span>').join("") +
+				'</button></span>';
+			document.querySelector("[data-composer-footer]").prepend(entry);
+		})()`);
+		// How far the last bar stands inside the field's right edge; negative is past it.
+		const inside = async () => {
+			await browser.settled("[data-composer-footer]");
+			await place();
+			return browser.evaluate<number>(`(() => {
+				const right = (s) => [...document.querySelectorAll(s)].at(-1).getBoundingClientRect().right;
+				return right("[data-composer-field]") - right("[data-composer-footer] .rfu-track");
+			})()`);
+		};
+		const flush = async (where: string) => {
+			const gap = await inside();
+			assert.ok(Math.abs(gap) < 1, `${where}: ${gap}px inside the field`);
+		};
+		await flush("phone");
+		await browser.size({ ...PHONE, width: 320 });
+		await flush("small phone");
+		if (process.env.USAGE_SHOTS) {
+			await browser.size(PHONE);
+			await inside();
+			await browser.screenshot(join(process.env.USAGE_SHOTS, "phone.png"));
+		}
+		await browser.size(DESKTOP);
+		assert.ok((await inside()) >= 0, "desktop: past the field");
+		// Themes may keep the field on its column in a wide view too.
+		await browser.evaluate(
+			'document.querySelector("[data-composer-footer]").parentElement.style.setProperty("--transcript-composer-hang", "0")',
+		);
+		await flush("desktop without the hang");
 		assert.deepEqual(browser.errors, []);
 	} finally {
 		await page.close(context);

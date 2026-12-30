@@ -49,6 +49,13 @@
 [data-composer-footer] :is(.rfu-compact, .rfu-usage-note) {
 	order: 1;
 	margin-inline-start: auto;
+	/* Pi's footer box ends a control's padding past its inset, for text buttons that have that padding. The meter has
+	   none: where the field doesn't hang out (phones, some themes) take back what would reach past the field. */
+	margin-inline-end: max(
+		0px,
+		var(--semantic-dimension-space-control-padding-inline-small) -
+		max(var(--composer-hang, 0px), var(--composer-footer-inset, var(--semantic-dimension-space-padding-xx-small)))
+	);
 }
 [data-composer-footer]:has(.rfu-compact, .rfu-usage-note) > :has(> [data-composer-figures]) {
 	flex-grow: 1;
