@@ -6,7 +6,7 @@ See how much of your **Claude Pro/Max**, **OpenAI Codex**, **xAI Grok**, **OpenR
 
 Part of the [UX-reframe collection](https://github.com/search?q=user%3Asmeidu+topic%3Api-roam-ux-reframe&type=repositories). Works with stock Pi Roam. No theme plugin required.
 
-[![Sample OpenAI Codex meters in a thread show 36% used over five hours and 68% for the week. The Radius allowance on Home shows 42% used.][usage]][usage]
+[![Sample OpenAI Codex meters in a thread show 36% used over five hours and 68% for the week. The Radius allowance on Home shows 42% used.](https://raw.githubusercontent.com/smeidu/pi-roam-ux-reframe-stack/c62032456bce1213c1f6ce51eeaa658cdb04d316/docs/screenshots/usage.webp)][usage]
 
 [usage]: https://raw.githubusercontent.com/smeidu/pi-roam-ux-reframe-stack/c62032456bce1213c1f6ce51eeaa658cdb04d316/docs/screenshots/usage.webp
 
