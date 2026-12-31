@@ -1,6 +1,6 @@
 # UX-reframe · Usage
 
-See how much of your **Claude Pro/Max**, **OpenAI Codex**, **xAI Grok**, **OpenRouter** or **Radius** allowance you’ve used without leaving a Pi Roam thread. Hover, focus or tap the meter for reset times in your local time zone. Percentages mean **used**, not remaining.
+See how much of your **Claude Pro/Max**, **OpenAI Codex**, **xAI Grok**, **OpenRouter** or **Radius** allowance you’ve used without leaving a Pi Roam thread. Hover, focus or tap the meter for reset times in your local time zone. The bars show how much is **used**. Tap, hover or focus one for the percentage and reset time.
 
 **[Pi Roam Reframed](https://roam-reframed.smeidu.com/)** · [Preview the usage meters](https://roam-reframed.smeidu.com/#usage) · [Install](#install)
 
@@ -20,7 +20,7 @@ As the Pi owner, open **Plugins → Add plugin**, enter this Git source, review 
 git:github.com/smeidu/pi-roam-ux-reframe-usage@main
 ```
 
-For a fixed release use `git:github.com/smeidu/pi-roam-ux-reframe-usage@v0.4.0`. Tested with Pi Roam 1.12.0. Plugin ID: `smeidu.reframe.usage`. Distributed through GitHub, not npm.
+For a fixed release use `git:github.com/smeidu/pi-roam-ux-reframe-usage@v0.4.1`. Tested with Pi Roam 1.12.0. Plugin ID: `smeidu.reframe.usage`. Distributed through GitHub, not npm.
 
 1. In **Preferences → Appearance**, turn on **UX-reframe · Usage**. It starts off. If you have an older theme with a built-in meter, turn that meter off to avoid duplicates.
 2. Select a supported provider in an existing thread. A successful reading replaces the footer’s dollar figure, except with OpenRouter, where the thread’s cost stays visible. Turn off the switch to restore it.

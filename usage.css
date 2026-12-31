@@ -83,32 +83,33 @@
 	background: transparent;
 	cursor: pointer;
 	flex-wrap: wrap;
-	gap: 0.5rem;
+	gap: 0.625rem;
 }
 .rfu-meters:focus-visible {
 	outline: 2px solid currentColor;
 	outline-offset: 2px;
 }
+/* A thin bar. The percentage is in the button's name and its details, not drawn on it. */
+.rfu-compact {
+	font-size: 0.6875rem;
+	line-height: 1.2;
+}
 .rfu-track {
 	position: relative;
-	min-inline-size: 3rem;
-	border-radius: 0.35rem;
-	background: color-mix(in srgb, currentColor 12%, transparent);
+	inline-size: 2rem;
+	block-size: 0.25rem;
+	border-radius: 1rem;
+	background: color-mix(in srgb, currentColor 18%, transparent);
 	overflow: hidden;
-	text-align: center;
-	color: var(--semantic-color-text-primary);
-}
-.rfu-track strong {
-	position: relative;
-	font-weight: 600;
 }
 .rfu-fill {
 	position: absolute;
 	inset: 0 auto 0 0;
-	background: color-mix(in srgb, var(--rfu-accent, #00a592) 35%, transparent);
+	border-radius: inherit;
+	background: color-mix(in srgb, currentColor 55%, transparent);
 }
 .rfu-fill[data-high="true"] {
-	background: color-mix(in srgb, #ea8f24 45%, transparent);
+	background: #c9a36b;
 }
 .rfu-detail {
 	position: absolute;

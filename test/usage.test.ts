@@ -112,7 +112,7 @@ it("ends the meter with the input field in Pi's real composer", async (t) => {
 			const entry = document.createElement("span");
 			entry.style.display = "contents";
 			entry.innerHTML = '<span class="rfu-compact"><button class="rfu-meters">' +
-				["5h", "Week"].map(x => '<span class="rfu-meter">' + x + '<span class="rfu-track"><strong>14%</strong></span></span>').join("") +
+				["5h", "Week"].map(x => '<span class="rfu-meter">' + x + '<span class="rfu-track"><span class="rfu-fill" style="width:14%"></span></span></span>').join("") +
 				'</button></span>';
 			document.querySelector("[data-composer-footer]").prepend(entry);
 		})()`);

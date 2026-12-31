@@ -277,7 +277,6 @@ function Compact({ reading: { rows, at }, source }: { reading: Reading; source: 
 									data-high={percent(row) >= 90}
 									style={{ width: `${percent(row)}%` }}
 								/>
-								<strong>{percent(row)}%</strong>
 							</span>
 						)}
 					</span>

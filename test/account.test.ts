@@ -108,7 +108,13 @@ it("shares one Claude reading between threads and shows nothing while there is n
 		assert.equal(asked, 2);
 		await page.open(`/w/${store.pi}/${third}?app=pi.coding.app`);
 		await browser.wait('document.querySelectorAll("[data-composer-footer] .rfu-track").length === 2');
-		assert.equal(await browser.text("[data-composer-footer] .rfu-meters"), "5h41%Week88%");
+		assert.equal(await browser.text("[data-composer-footer] .rfu-meters"), "5hWeek");
+		assert.match(
+			await browser.evaluate(
+				'document.querySelector("[data-composer-footer] .rfu-meters").getAttribute("aria-label")',
+			),
+			/41% used.*88% used/,
+		);
 		assert.equal(asked, 2);
 		if (process.env.USAGE_SHOTS) await browser.screenshot(join(process.env.USAGE_SHOTS, "claude.png"));
 		assert.deepEqual(browser.errors, []);
